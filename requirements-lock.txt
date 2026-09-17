@@ -1,0 +1,18 @@
+# Versões exatas testadas e funcionais deste pipeline.
+# Gerado com `pip freeze` em 2026-09-17, Python 3.13.2.
+# Use `pip install -r requirements-lock.txt` para recriar o ambiente exato.
+# requirements.txt continua com pisos mínimos (>=) para instalação flexível;
+# este arquivo existe para reprodutibilidade exata quando o TSE atualizar
+# os dados e o pipeline precisar rodar de novo daqui a meses.
+pandas==2.3.0
+numpy==2.3.1
+geopandas==1.1.0
+shapely==2.1.0
+pyogrio==0.11.0
+pyproj==3.7.1
+libpysal==4.15.0
+esda==2.10.0
+scipy==1.16.3
+openpyxl==3.1.5
+requests==2.32.4
+Jinja2==3.1.6

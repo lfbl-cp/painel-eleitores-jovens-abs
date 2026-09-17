@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -153,6 +154,11 @@ def main():
     resultado = {}
     for nome, info in fontes.items():
         log(f"=== Fonte {nome} ===")
+        saida_filtrada = cfg.DIR_FILTRADOS / f"{nome}.csv"
+        if saida_filtrada.exists():
+            log(f"[{nome}] filtrado já existe, pulando download/extração: {saida_filtrada.name}")
+            resultado[nome] = {"status": "ok", "arquivo_filtrado": str(saida_filtrada)}
+            continue
         zpath = baixar_zip(nome, info)
         if zpath is None:
             resultado[nome] = {"status": "manual_pendente", "pagina": info["pagina"],
@@ -162,6 +168,16 @@ def main():
         fcsv = filtrar_pb_municipios(nome, info, csvs)
         resultado[nome] = {"status": "ok" if fcsv else "extraido_sem_filtrar",
                             "arquivo_filtrado": str(fcsv) if fcsv else None}
+        # limpeza: os CSVs extraídos podem trazer todas as 27 UFs (GBs); o zip
+        # original já fica em cache em dados_brutos/zips/ e é suficiente para
+        # reextrair no futuro, então a pasta extraída não precisa persistir.
+        if fcsv:
+            pasta_extraida = cfg.DIR_EXTRAIDOS / nome
+            if pasta_extraida.exists():
+                tamanho_mb = sum(f.stat().st_size for f in pasta_extraida.rglob("*") if f.is_file()) / 1e6
+                shutil.rmtree(pasta_extraida)
+                log(f"[{nome}] limpeza: removidos {tamanho_mb:.0f} MB de dados_brutos/extraidos/{nome}/ "
+                    f"(zip em cache é suficiente para reprocessar)")
 
     with open(cfg.DIR_PROCESSADOS / "fontes_status.json", "w", encoding="utf-8") as f:
         json.dump(resultado, f, ensure_ascii=False, indent=2)
