@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel Eleitores Jovens x Abstenção</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>{{ leaflet_css }}</style>
+<style>{{ app_css }}</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+  <div>
+    <p class="eyebrow">Campanha Flávio Brasileiro Dep. Estadual - Luiz Felipe B. Lopes</p>
+    <h1>Eleitores jovens e abstenção — RMJP e Campina Grande</h1>
+    <p class="sub">João Pessoa, Bayeux, Santa Rita, Cabedelo, Conde e Campina Grande · dados TSE e IBGE · gerado em {{ gerado_em }}</p>
+  </div>
+  <button id="btn-tema" class="btn-tema" aria-pressed="false" title="Alternar tema claro/escuro">Modo escuro</button>
+</header>
+
+<div class="filtros">
+  <div class="filtro-grupo"><span class="rotulo">Município</span><span id="chips-municipio"></span></div>
+  <div class="filtro-grupo"><span class="rotulo">Turno (abstenção)</span><span id="chips-turno"></span></div>
+</div>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="secao" id="secao-oportunidade">
+  <div class="secao-head">
+    <span class="num">1</span><h2>Territórios de oportunidade</h2>
+    <p>Cruzamento entre abstenção e proporção de jovens: onde há mais espaço para captação de apoio.</p>
+    <button class="btn-primario" id="btn-relatorio">Gerar relatório síntese</button>
+  </div>
+  <div class="faixas-toggle grupo-presets-jovem">
+    <button class="chip pequeno" data-preset="16_29" aria-pressed="true">16–29</button>
+    <button class="chip pequeno" data-preset="16_24">16–24</button>
+    <button class="chip pequeno" data-preset="18_34">18–34</button>
+    <button class="chip pequeno" data-preset="todos">Todos</button>
+  </div>
+  <div class="faixas-toggle grupo-chips-jovem" style="margin-bottom:14px"></div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Mapa — Bairros recomendados</h3><p class="hint">Nível de prioridade de cada bairro — mesmo critério do ranking ao lado</p></div>
+      </div>
+      <div class="mapa-wrap">
+        <div id="mapa-nivel" class="mapa-el"></div>
+        <div class="mapa-botoes" id="botoes-mapa-nivel">
+          <button data-b="claro" aria-pressed="true">Tema</button>
+          <button data-b="satelite">Satélite</button>
+          <button data-b="nenhum">Sem base</button>
+        </div>
+        <div class="legenda-mapa" id="legenda-nivel-mapa"></div>
+      </div>
+      <div class="aviso" id="aviso-nivel-mapa" hidden>Nível só está disponível para os presets 16–29, 16–24 ou 18–34, com unidades suficientes no filtro atual.</div>
+    </div>
+    <div class="panel">
+      <h3>Ranking de oportunidade</h3>
+      <p class="hint">Bairros classificados como Alta ou Prioritária — mesmo critério de cor do mapa ao lado — ordenados por nível e, dentro do nível, pelo escore</p>
+      <p class="hint" id="rank-oportunidade-nota"></p>
+      <div class="legenda-nivel">
+        <span class="legenda-inline"><span class="sw" style="background:#c1121f"></span>Prioritária</span>
+        <span class="legenda-inline"><span class="sw" style="background:#f4a9a0"></span>Alta</span>
+        <span class="legenda-inline"><span class="sw" style="background:#b2abd2"></span>Média</span>
+        <span class="legenda-inline"><span class="sw" style="background:#5e3c99"></span>Baixa</span>
+      </div>
+      <div class="rank rank-alto" id="rank-oportunidade"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel panel-flex">
+      <h3>Abstenção x % jovens</h3>
+      <p class="hint" id="scatter-info"></p>
+      <div class="chartbox chartbox-flex"><canvas id="scatter"></canvas></div>
+    </div>
+    <div class="panel">
+      <h3>Tabela completa</h3>
+      <input class="ranking-busca" id="busca-tabela" placeholder="Buscar por nome…">
+      <div class="tablebox tabela-scroll">
+        <table>
+          <thead id="tabela-cab">
+            <tr>
+              <th data-col="nome">Nome</th>
+              <th data-col="txAbst">Abst. %</th>
+              <th data-col="pctJovem">Jovem %</th>
+              <th data-col="jovens26">Jovens (nº)</th>
+              <th data-col="score">Escore</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span id="tabela-contagem" class="hint"></span>
+        <button class="btn-secundario" id="btn-csv">Baixar tabela (CSV)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="secao-abstencao">
+  <div class="secao-head">
+    <span class="num">2</span><h2>Abstenção</h2>
+    <p>Taxa de abstenção na eleição municipal de 2024 e como ela varia por faixa etária do eleitorado.</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Mapa da abstenção</h3><p class="hint" id="hint-mapa-abst">Taxa de abstenção por bairro</p></div>
+        <div class="faixas-toggle" id="toggle-var-abst">
+          <button class="chip pequeno" data-v="taxa" aria-pressed="true">Taxa</button>
+          <button class="chip pequeno" data-v="lisa">Clusters (LISA)</button>
+        </div>
+      </div>
+      <div class="mapa-wrap">
+        <div id="mapa-abst" class="mapa-el"></div>
+        <div class="mapa-botoes" id="botoes-mapa-abst">
+          <button data-b="claro" aria-pressed="true">Tema</button>
+          <button data-b="satelite">Satélite</button>
+          <button data-b="nenhum">Sem base</button>
+        </div>
+        <div class="legenda-mapa" id="legenda-abst"></div>
+      </div>
+      <div class="aviso" id="aviso-lisa-abst" hidden>Sem unidades suficientes neste filtro para calcular clusters (LISA).</div>
+    </div>
+    <div class="panel">
+      <h3>Abstenção por faixa etária</h3>
+      <p class="hint">Nível de zona eleitoral — única granularidade publicada pelo TSE para esse cruzamento — agregada ao(s) município(s) selecionado(s).</p>
+      <div class="rank rank-alto" id="rank-abst-idade"></div>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="secao-eleitorado">
+  <div class="secao-head">
+    <span class="num">3</span><h2>Eleitorado 2026 por faixa etária</h2>
+    <p>Quantidade de eleitores aptos para 2026, por faixa etária — sem relação com abstenção. Usa o mesmo filtro de faixa etária de "Territórios de oportunidade" (seção 1).</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Mapa — % nas faixas selecionadas</h3><p class="hint">Escolha as faixas acima para recalcular</p></div>
+        <div class="faixas-toggle" id="toggle-var-jovem">
+          <button class="chip pequeno" data-v="taxa" aria-pressed="true">Taxa</button>
+          <button class="chip pequeno" data-v="lisa">Clusters (LISA)</button>
+        </div>
+      </div>
+      <div class="mapa-wrap">
+        <div id="mapa-jovem" class="mapa-el"></div>
+        <div class="mapa-botoes" id="botoes-mapa-jovem">
+          <button data-b="claro" aria-pressed="true">Tema</button>
+          <button data-b="satelite">Satélite</button>
+          <button data-b="nenhum">Sem base</button>
+        </div>
+        <div class="legenda-mapa" id="legenda-jovem"></div>
+      </div>
+      <div class="aviso" id="aviso-lisa-jovem" hidden>Clusters (LISA) só estão disponíveis para os presets 16–29, 16–24 ou 18–34, com unidades suficientes no filtro atual.</div>
+    </div>
+    <div class="panel">
+      <h3>Eleitores por faixa etária</h3>
+      <p class="hint">Total de eleitores 2026 no filtro de município atual (todas as faixas, independente da seleção acima).</p>
+      <div class="rank rank-alto" id="rank-eleitorado"></div>
+    </div>
+  </div>
+</section>
+
+<details class="como-ler">
+  <summary>Como ler este painel</summary>
+  <div class="conteudo">
+    <h4>Abstenção 2024</h4>
+    <p>Refere-se ao 1º turno da eleição municipal ordinária de 06/10/2024 (João Pessoa e Campina Grande tiveram
+    2º turno em 27/10/2024, disponível no filtro de turno). A Eleição Suplementar de Cabedelo, realizada em
+    12/04/2026 por decisão judicial, foi excluída desta base.</p>
+    <h4>Abstenção por faixa etária</h4>
+    <p>O TSE só publica esse cruzamento agregado por <strong>zona eleitoral</strong>, não por seção ou local de
+    votação — por isso a seção 2 mostra a abstenção por idade no nível do(s) município(s) selecionado(s), sem
+    tentar atribuí-la a bairros ou locais individuais.</p>
+    <h4>Eleitorado 2026</h4>
+    <p>Contagem de eleitores aptos publicada pelo TSE por faixa etária e seção, já somada por local de votação e
+    bairro. Independe da base de abstenção — por isso está em seção separada.</p>
+    <h4>LISA (Indicador Local de Associação Espacial)</h4>
+    <p>Identifica agrupamentos espaciais estatisticamente significativos (α = 0,05), com base em contiguidade
+    Queen entre bairros:</p>
+    <p>
+      <span class="legenda-inline"><span class="sw" style="background:#B2182B"></span>Alto-Alto</span>
+      <span class="legenda-inline"><span class="sw" style="background:#2166AC"></span>Baixo-Baixo</span>
+      <span class="legenda-inline"><span class="sw" style="background:#67A9CF"></span>Baixo-Alto</span>
+      <span class="legenda-inline"><span class="sw" style="background:#EF8A62"></span>Alto-Baixo</span>
+    </p>
+    <h4>Escore de oportunidade</h4>
+    <p>Para cada bairro, transforma a taxa de abstenção e a % de jovens em desvios em relação à média do
+    grupo (z-score: quantos desvios-padrão acima ou abaixo da média) e soma os dois. Um bairro na média nas
+    duas variáveis tem escore perto de 0; acima da média nas duas, escore positivo; abaixo nas duas, negativo.</p>
+    <p><strong>O grupo de comparação é fixo</strong> — todos os bairros da RMJP (João Pessoa, Bayeux, Santa
+    Rita, Cabedelo e Conde) ou todos os de Campina Grande, conforme o bloco do bairro — e não muda quando
+    você filtra o painel por município. Filtrar só mostra um subconjunto dos bairros na tela; a média e o
+    desvio-padrão usados no cálculo continuam sendo os do bloco inteiro. Por isso dá para comparar o escore
+    de um bairro de Cabedelo com um de João Pessoa (mesmo bloco, mesma régua), mas não o de um bairro da
+    RMJP com um de Campina Grande (blocos diferentes, réguas diferentes). O que muda ao filtrar por
+    município é o r de Pearson mostrado no gráfico de dispersão, recalculado a cada filtro.</p>
+    <p>É um indicador relativo de triagem para orientar a priorização — não tem unidade real (não se lê
+    como "escore 5 = X% de algo") e não é uma métrica eleitoral oficial.</p>
+    <h4>Nível (Prioritária / Alta / Média / Baixa)</h4>
+    <p>Classifica cada bairro comparando abstenção e % de jovens contra a <strong>mediana</strong> do bloco
+    (não a média — por isso um bairro pode estar "acima da média" no escore e ainda assim não bater exatamente
+    com o nível, já que média e mediana reagem diferente a valores muito extremos):</p>
+    <p>
+      <span class="legenda-inline"><span class="sw" style="background:#c1121f"></span><strong>Prioritária</strong>: as duas variáveis no quartil mais alto do bloco (top 25%), OU forma um cluster espacial Alto-Alto estatisticamente significativo com os vizinhos (LISA bivariado)</span>
+    </p>
+    <p>
+      <span class="legenda-inline"><span class="sw" style="background:#f4a9a0"></span><strong>Alta</strong>: as duas variáveis acima da mediana do bloco, sem chegar ao quartil mais alto</span>
+    </p>
+    <p>
+      <span class="legenda-inline"><span class="sw" style="background:#b2abd2"></span><strong>Média</strong>: só uma das duas variáveis acima da mediana</span>
+    </p>
+    <p>
+      <span class="legenda-inline"><span class="sw" style="background:#5e3c99"></span><strong>Baixa</strong>: nenhuma das duas acima da mediana</span>
+    </p>
+    <p>O <strong>ranking de oportunidade</strong> e o <strong>Mapa — Bairros recomendados</strong> usam o
+    mesmo critério: nível "Alta" ou "Prioritária". O ranking ordena por nível
+    e, dentro do nível, pelo escore, até 20 nomes — não é mais um "top 10" fixo. Se o filtro atual tiver
+    poucos bairros nesses níveis, a lista fica curta; se tiver muitos, ela rola até o limite de 20 e a
+    tabela completa abaixo mostra o resto. Antes de 17/09/2026 o ranking usava um critério diferente do
+    mapa (acima da média do bloco nas duas variáveis) — os dois podiam discordar entre si; agora usam a
+    mesma regra.</p>
+    <h4>Bairros sem valor no mapa</h4>
+    <p>Um bairro aparece sem cor quando não há nenhum local de votação dentro do seu polígono — a maioria são
+    bairros pequenos ou não residenciais, sem posto de votação. Em <strong>Campina Grande</strong> e
+    <strong>Santa Rita</strong> isso é mais frequente porque o IBGE delimita bairro em apenas uma fração do
+    território desses municípios (≈16% e ≈5%, respectivamente); a zona rural e os distritos (Catolé, Galante,
+    São José da Mata, Lerolândia, Tibiri etc.) ficam de fora da malha de bairros por definição do próprio
+    IBGE — não é uma falha de coleta de dados.</p>
+    <h4>Limitações</h4>
+    <p>O eleitorado de 2026 não é o mesmo cadastro de 2024. A abstenção não é uniforme por idade dentro de um
+    bairro. Conde não tem bairros delimitados pelo IBGE; os polígonos usados ali são áreas aproximadas
+    (Voronoi) em torno de cada local de votação.</p>
+  </div>
+</details>
+
+<footer>
+  Elaboração própria com dados do TSE (Portal de Dados Abertos) e IBGE (Censo 2022). Uso interno para
+  planejamento de campanha. Gerado em {{ gerado_em }}.
+</footer>
+</div>
+
+<script>{{ leaflet_js }}</script>
+<script>{{ chart_js }}</script>
+<script id="dados-painel" type="application/json">{{ data_json }}</script>
+<script>
+  const DATA = JSON.parse(document.getElementById("dados-painel").textContent);
+</script>
+<script>{{ app_js }}</script>
+</body>
+</html>

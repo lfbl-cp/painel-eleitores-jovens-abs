@@ -1,0 +1,578 @@
+{
+  "gerado_em": "2026-09-16 22:52",
+  "parametros": {
+    "faixa_jovem": [
+      16,
+      29
+    ],
+    "k_vizinhos_locais": 6,
+    "permutacoes": 999,
+    "seed": 42,
+    "alpha": 0.05,
+    "turno_padrao": 1,
+    "pesos_bairros": "queen",
+    "pesos_locais": "knn6",
+    "presets_lisa": [
+      "16_29",
+      "16_24",
+      "18_34"
+    ]
+  },
+  "fontes": [
+    {
+      "id": "C_detalhe_2024",
+      "arquivo": "detalhe_votacao_secao_2024.zip",
+      "pagina": "https://dadosabertos.tse.jus.br/dataset/resultados-2024"
+    },
+    {
+      "id": "A_locais_2024",
+      "arquivo": "eleitorado_local_votacao_2024.zip",
+      "pagina": "https://dadosabertos.tse.jus.br/dataset/eleitorado-2024"
+    },
+    {
+      "id": "B_perfil_2026",
+      "arquivo": "perfil_eleitor_secao_2026_PB.zip",
+      "pagina": "https://dadosabertos.tse.jus.br/dataset/eleitorado-2026"
+    },
+    {
+      "id": "B2_locais_2026",
+      "arquivo": "eleitorado_local_votacao_2026.zip",
+      "pagina": "https://dadosabertos.tse.jus.br/dataset/eleitorado-2026"
+    },
+    {
+      "id": "D_comp_abst_2024",
+      "arquivo": "perfil_comparecimento_abstencao_2024.zip",
+      "pagina": "https://dadosabertos.tse.jus.br/dataset/comparecimento-e-abstencao-2024"
+    }
+  ],
+  "faixas": [
+    {
+      "faixa": "16 anos",
+      "idade_min": 16,
+      "idade_max": 16
+    },
+    {
+      "faixa": "17 anos",
+      "idade_min": 17,
+      "idade_max": 17
+    },
+    {
+      "faixa": "18 anos",
+      "idade_min": 18,
+      "idade_max": 18
+    },
+    {
+      "faixa": "19 anos",
+      "idade_min": 19,
+      "idade_max": 19
+    },
+    {
+      "faixa": "20 anos",
+      "idade_min": 20,
+      "idade_max": 20
+    },
+    {
+      "faixa": "21 a 24 anos",
+      "idade_min": 21,
+      "idade_max": 24
+    },
+    {
+      "faixa": "25 a 29 anos",
+      "idade_min": 25,
+      "idade_max": 29
+    },
+    {
+      "faixa": "30 a 34 anos",
+      "idade_min": 30,
+      "idade_max": 34
+    },
+    {
+      "faixa": "35 a 39 anos",
+      "idade_min": 35,
+      "idade_max": 39
+    },
+    {
+      "faixa": "40 a 44 anos",
+      "idade_min": 40,
+      "idade_max": 44
+    },
+    {
+      "faixa": "45 a 49 anos",
+      "idade_min": 45,
+      "idade_max": 49
+    },
+    {
+      "faixa": "50 a 54 anos",
+      "idade_min": 50,
+      "idade_max": 54
+    },
+    {
+      "faixa": "55 a 59 anos",
+      "idade_min": 55,
+      "idade_max": 59
+    },
+    {
+      "faixa": "60 a 64 anos",
+      "idade_min": 60,
+      "idade_max": 64
+    },
+    {
+      "faixa": "65 a 69 anos",
+      "idade_min": 65,
+      "idade_max": 69
+    },
+    {
+      "faixa": "70 a 74 anos",
+      "idade_min": 70,
+      "idade_max": 74
+    },
+    {
+      "faixa": "75 a 79 anos",
+      "idade_min": 75,
+      "idade_max": 79
+    },
+    {
+      "faixa": "80 a 84 anos",
+      "idade_min": 80,
+      "idade_max": 84
+    },
+    {
+      "faixa": "85 a 89 anos",
+      "idade_min": 85,
+      "idade_max": 89
+    },
+    {
+      "faixa": "90 a 94 anos",
+      "idade_min": 90,
+      "idade_max": 94
+    },
+    {
+      "faixa": "95 a 99 anos",
+      "idade_min": 95,
+      "idade_max": 99
+    },
+    {
+      "faixa": "100 anos ou mais",
+      "idade_min": 100,
+      "idade_max": 120
+    }
+  ],
+  "municipios": [
+    {
+      "cd_mun_tse": 20516,
+      "cd_mun_ibge": 2507507,
+      "nm_mun": "João Pessoa",
+      "bloco": "RMJP",
+      "teve_2turno": true,
+      "n_bairros": 64,
+      "n_locais": 236,
+      "n_locais_geocod": 236,
+      "aptos_2024": 566290.0,
+      "abstencao_2024": 109169.0,
+      "taxa_abst_2024": 0.1928,
+      "eleitores_2026": 583050.0,
+      "jovens_2026_16_29": 122199.0,
+      "prop_jovem_2026_16_29": 0.2096
+    },
+    {
+      "cd_mun_tse": 19372,
+      "cd_mun_ibge": 2501807,
+      "nm_mun": "Bayeux",
+      "bloco": "RMJP",
+      "teve_2turno": false,
+      "n_bairros": 14,
+      "n_locais": 38,
+      "n_locais_geocod": 38,
+      "aptos_2024": 75831.0,
+      "abstencao_2024": 11149.0,
+      "taxa_abst_2024": 0.147,
+      "eleitores_2026": 74483.0,
+      "jovens_2026_16_29": 16737.0,
+      "prop_jovem_2026_16_29": 0.2247
+    },
+    {
+      "cd_mun_tse": 21750,
+      "cd_mun_ibge": 2513703,
+      "nm_mun": "Santa Rita",
+      "bloco": "RMJP",
+      "teve_2turno": false,
+      "n_bairros": 18,
+      "n_locais": 60,
+      "n_locais_geocod": 60,
+      "aptos_2024": 101702.0,
+      "abstencao_2024": 14747.0,
+      "taxa_abst_2024": 0.145,
+      "eleitores_2026": 103411.0,
+      "jovens_2026_16_29": 24359.0,
+      "prop_jovem_2026_16_29": 0.2356
+    },
+    {
+      "cd_mun_tse": 19658,
+      "cd_mun_ibge": 2503209,
+      "nm_mun": "Cabedelo",
+      "bloco": "RMJP",
+      "teve_2turno": false,
+      "n_bairros": 24,
+      "n_locais": 36,
+      "n_locais_geocod": 36,
+      "aptos_2024": 54561.0,
+      "abstencao_2024": 11317.0,
+      "taxa_abst_2024": 0.2074,
+      "eleitores_2026": 54149.0,
+      "jovens_2026_16_29": 11676.0,
+      "prop_jovem_2026_16_29": 0.2156
+    },
+    {
+      "cd_mun_tse": 19933,
+      "cd_mun_ibge": 2504603,
+      "nm_mun": "Conde",
+      "bloco": "RMJP",
+      "teve_2turno": false,
+      "n_bairros": 14,
+      "n_locais": 14,
+      "n_locais_geocod": 14,
+      "aptos_2024": 27264.0,
+      "abstencao_2024": 3846.0,
+      "taxa_abst_2024": 0.1411,
+      "eleitores_2026": 27306.0,
+      "jovens_2026_16_29": 6909.0,
+      "prop_jovem_2026_16_29": 0.253
+    },
+    {
+      "cd_mun_tse": 19810,
+      "cd_mun_ibge": 2504009,
+      "nm_mun": "Campina Grande",
+      "bloco": "CG",
+      "teve_2turno": true,
+      "n_bairros": 60,
+      "n_locais": 131,
+      "n_locais_geocod": 131,
+      "aptos_2024": 298888.0,
+      "abstencao_2024": 46649.0,
+      "taxa_abst_2024": 0.1561,
+      "eleitores_2026": 304174.0,
+      "jovens_2026_16_29": 66795.0,
+      "prop_jovem_2026_16_29": 0.2196
+    }
+  ],
+  "correlacao_moran_bairros": {
+    "RMJP": {
+      "correlacao": {
+        "16_29": {
+          "n": 105,
+          "pearson_r": -0.148,
+          "pearson_p": 0.132,
+          "spearman_rho": -0.2439,
+          "spearman_p": 0.0122
+        },
+        "16_24": {
+          "n": 105,
+          "pearson_r": -0.1363,
+          "pearson_p": 0.1657,
+          "spearman_rho": -0.1767,
+          "spearman_p": 0.0713
+        },
+        "18_34": {
+          "n": 105,
+          "pearson_r": -0.1946,
+          "pearson_p": 0.0467,
+          "spearman_rho": -0.273,
+          "spearman_p": 0.0048
+        }
+      },
+      "moran_global": {
+        "16_29": {
+          "abst": {
+            "I": 0.5028,
+            "p_sim": 0.001,
+            "n": 105
+          },
+          "jovem": {
+            "I": 0.0994,
+            "p_sim": 0.055,
+            "n": 105
+          }
+        },
+        "16_24": {
+          "abst": {
+            "I": 0.5028,
+            "p_sim": 0.001,
+            "n": 105
+          },
+          "jovem": {
+            "I": -0.0047,
+            "p_sim": 0.496,
+            "n": 105
+          }
+        },
+        "18_34": {
+          "abst": {
+            "I": 0.5028,
+            "p_sim": 0.001,
+            "n": 105
+          },
+          "jovem": {
+            "I": 0.1735,
+            "p_sim": 0.002,
+            "n": 105
+          }
+        }
+      },
+      "medias": {
+        "16_29": {
+          "abst": 0.17710653956903513,
+          "jovem": 0.22916664825557875
+        },
+        "16_24": {
+          "abst": 0.17710653956903513,
+          "jovem": 0.13307063334575328
+        },
+        "18_34": {
+          "abst": 0.17710653956903513,
+          "jovem": 0.3151769993660951
+        }
+      }
+    },
+    "CG": {
+      "correlacao": {
+        "16_29": {
+          "n": 40,
+          "pearson_r": -0.2536,
+          "pearson_p": 0.1144,
+          "spearman_rho": -0.5054,
+          "spearman_p": 0.0009
+        },
+        "16_24": {
+          "n": 40,
+          "pearson_r": -0.2035,
+          "pearson_p": 0.2079,
+          "spearman_rho": -0.4417,
+          "spearman_p": 0.0043
+        },
+        "18_34": {
+          "n": 40,
+          "pearson_r": -0.2866,
+          "pearson_p": 0.073,
+          "spearman_rho": -0.4298,
+          "spearman_p": 0.0056
+        }
+      },
+      "moran_global": {
+        "16_29": {
+          "abst": {
+            "I": 0.3131,
+            "p_sim": 0.007,
+            "n": 40
+          },
+          "jovem": {
+            "I": 0.3228,
+            "p_sim": 0.005,
+            "n": 40
+          }
+        },
+        "16_24": {
+          "abst": {
+            "I": 0.3131,
+            "p_sim": 0.002,
+            "n": 40
+          },
+          "jovem": {
+            "I": 0.1987,
+            "p_sim": 0.03,
+            "n": 40
+          }
+        },
+        "18_34": {
+          "abst": {
+            "I": 0.3131,
+            "p_sim": 0.005,
+            "n": 40
+          },
+          "jovem": {
+            "I": 0.4136,
+            "p_sim": 0.002,
+            "n": 40
+          }
+        }
+      },
+      "medias": {
+        "16_29": {
+          "abst": 0.15353260623288714,
+          "jovem": 0.23733916925010695
+        },
+        "16_24": {
+          "abst": 0.15353260623288714,
+          "jovem": 0.13784906193612287
+        },
+        "18_34": {
+          "abst": 0.15353260623288714,
+          "jovem": 0.3220736741517488
+        }
+      }
+    }
+  },
+  "correlacao_moran_locais": {
+    "RMJP": {
+      "correlacao": {
+        "16_29": {
+          "n": 333,
+          "pearson_r": -0.0932,
+          "pearson_p": 0.0896,
+          "spearman_rho": -0.082,
+          "spearman_p": 0.1352
+        },
+        "16_24": {
+          "n": 333,
+          "pearson_r": -0.123,
+          "pearson_p": 0.0248,
+          "spearman_rho": -0.0937,
+          "spearman_p": 0.0877
+        },
+        "18_34": {
+          "n": 333,
+          "pearson_r": -0.1128,
+          "pearson_p": 0.0396,
+          "spearman_rho": -0.0971,
+          "spearman_p": 0.0769
+        }
+      },
+      "moran_global": {
+        "16_29": {
+          "abst": {
+            "I": 0.549,
+            "p_sim": 0.001,
+            "n": 333
+          },
+          "jovem": {
+            "I": 0.0636,
+            "p_sim": 0.013,
+            "n": 333
+          }
+        },
+        "16_24": {
+          "abst": {
+            "I": 0.549,
+            "p_sim": 0.001,
+            "n": 333
+          },
+          "jovem": {
+            "I": 0.0192,
+            "p_sim": 0.216,
+            "n": 333
+          }
+        },
+        "18_34": {
+          "abst": {
+            "I": 0.549,
+            "p_sim": 0.001,
+            "n": 333
+          },
+          "jovem": {
+            "I": 0.0897,
+            "p_sim": 0.002,
+            "n": 333
+          }
+        }
+      },
+      "medias": {
+        "16_29": {
+          "abst": 0.17614226057478907,
+          "jovem": 0.22265493592499092
+        },
+        "16_24": {
+          "abst": 0.17614226057478907,
+          "jovem": 0.13036696728974964
+        },
+        "18_34": {
+          "abst": 0.17614226057478907,
+          "jovem": 0.30721905840880553
+        }
+      }
+    },
+    "CG": {
+      "correlacao": {
+        "16_29": {
+          "n": 120,
+          "pearson_r": -0.313,
+          "pearson_p": 0.0005,
+          "spearman_rho": -0.3103,
+          "spearman_p": 0.0006
+        },
+        "16_24": {
+          "n": 120,
+          "pearson_r": -0.3071,
+          "pearson_p": 0.0006,
+          "spearman_rho": -0.2672,
+          "spearman_p": 0.0032
+        },
+        "18_34": {
+          "n": 120,
+          "pearson_r": -0.3135,
+          "pearson_p": 0.0005,
+          "spearman_rho": -0.302,
+          "spearman_p": 0.0008
+        }
+      },
+      "moran_global": {
+        "16_29": {
+          "abst": {
+            "I": 0.367,
+            "p_sim": 0.001,
+            "n": 120
+          },
+          "jovem": {
+            "I": 0.0513,
+            "p_sim": 0.123,
+            "n": 120
+          }
+        },
+        "16_24": {
+          "abst": {
+            "I": 0.367,
+            "p_sim": 0.001,
+            "n": 120
+          },
+          "jovem": {
+            "I": 0.0097,
+            "p_sim": 0.322,
+            "n": 120
+          }
+        },
+        "18_34": {
+          "abst": {
+            "I": 0.367,
+            "p_sim": 0.001,
+            "n": 120
+          },
+          "jovem": {
+            "I": 0.0405,
+            "p_sim": 0.163,
+            "n": 120
+          }
+        }
+      },
+      "medias": {
+        "16_29": {
+          "abst": 0.15182869177585626,
+          "jovem": 0.23325996028963417
+        },
+        "16_24": {
+          "abst": 0.15182869177585626,
+          "jovem": 0.13723441641164288
+        },
+        "18_34": {
+          "abst": 0.15182869177585626,
+          "jovem": 0.3171838806208013
+        }
+      }
+    }
+  },
+  "avisos_metodologicos": [
+    "Abstenção 2024 refere-se ao 1º turno (06/10/2024) da eleição municipal ordinária; João Pessoa e Campina Grande tiveram 2º turno (27/10/2024), disponível como campo adicional.",
+    "A Eleição Suplementar de Cabedelo (12/04/2026) foi excluída da base de abstenção.",
+    "A abstenção específica de eleitores jovens só é publicada pelo TSE por zona eleitoral, não por seção/local; o valor em cada bairro/local é uma estimativa herdada da zona (média ponderada pelos locais, no caso dos bairros).",
+    "Conde não possui bairros delimitados pelo IBGE; os polígonos usados são áreas aproximadas (diagrama de Voronoi) em torno de cada local de votação.",
+    "A malha de bairros do IBGE cobre apenas uma fração do território de Campina Grande (~16%) e de Santa Rita (~5%): a zona rural e distritos (ex.: Catolé, Galante, São José da Mata em CG; Lerolândia, Tibiri, Forte Velho em Santa Rita) não são delimitados como bairro pelo IBGE. Por isso esses dois municípios concentram a maior parte dos bairros sem local de votação e dos locais fora de qualquer polígono de bairro — não é falha de coleta de dados, é limitação da malha oficial do IBGE (diagnóstico de 16/09/2026).",
+    "36 locais de votação existem em 2026 mas não existiam (com o mesmo número) em 2024; eles entram no painel com abstenção 2024 nula. Até 16/09/2026 esses locais eram descartados do pipeline, subestimando o eleitorado 2026 em cerca de 4% (~45 mil eleitores) — número corrigido a partir dessa data."
+  ]
+}

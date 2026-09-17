@@ -1,0 +1,5 @@
+leaflet.js  1.9.4  https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js
+leaflet.css 1.9.4  https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css
+chart.js    4.5.1  https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js
+Baixados em 16/09/2026. leaflet.css teve as referencias a images/*.png removidas
+(nao usamos icones padrao do Leaflet, so circleMarker e poligonos).
