@@ -30,16 +30,17 @@
 <section class="secao" id="secao-oportunidade">
   <div class="secao-head">
     <span class="num">1</span><h2>Territórios de oportunidade</h2>
-    <p>Cruzamento entre abstenção e proporção de jovens: onde há mais espaço para captação de apoio.</p>
+    <p>Cruzamento entre abstenção e proporção de eleitores da faixa etária escolhida: onde há mais espaço para captação de apoio.</p>
     <button class="btn-primario" id="btn-relatorio">Gerar relatório síntese</button>
   </div>
-  <div class="faixas-toggle grupo-presets-jovem">
-    <button class="chip pequeno" data-preset="16_29" aria-pressed="true">16–29</button>
-    <button class="chip pequeno" data-preset="16_24">16–24</button>
-    <button class="chip pequeno" data-preset="18_34">18–34</button>
-    <button class="chip pequeno" data-preset="todos">Todos</button>
+  <div class="faixas-toggle grupo-presets-jovem" style="margin-bottom:14px">
+    <button class="chip pequeno" data-preset="16_29" aria-pressed="true">16–29 anos</button>
+    <button class="chip pequeno" data-preset="30_39">30–39 anos</button>
+    <button class="chip pequeno" data-preset="40_49">40–49 anos</button>
+    <button class="chip pequeno" data-preset="50_59">50–59 anos</button>
+    <button class="chip pequeno" data-preset="60_mais">60+ anos</button>
+    <button class="chip pequeno" data-preset="todas">Todas</button>
   </div>
-  <div class="faixas-toggle grupo-chips-jovem" style="margin-bottom:14px"></div>
   <div class="grid2">
     <div class="panel">
       <div class="panel-head">
@@ -54,7 +55,7 @@
         </div>
         <div class="legenda-mapa" id="legenda-nivel-mapa"></div>
       </div>
-      <div class="aviso" id="aviso-nivel-mapa" hidden>Nível só está disponível para os presets 16–29, 16–24 ou 18–34, com unidades suficientes no filtro atual.</div>
+      <div class="aviso" id="aviso-nivel-mapa" hidden>Sem unidades suficientes neste filtro para classificar o nível.</div>
     </div>
     <div class="panel">
       <h3>Ranking de oportunidade</h3>
@@ -71,7 +72,7 @@
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="panel panel-flex">
-      <h3>Abstenção x % jovens</h3>
+      <h3>Abstenção x % na faixa etária</h3>
       <p class="hint" id="scatter-info"></p>
       <div class="chartbox chartbox-flex"><canvas id="scatter"></canvas></div>
     </div>
@@ -84,8 +85,8 @@
             <tr>
               <th data-col="nome">Nome</th>
               <th data-col="txAbst">Abst. %</th>
-              <th data-col="pctJovem">Jovem %</th>
-              <th data-col="jovens26">Jovens (nº)</th>
+              <th data-col="pctJovem">Faixa %</th>
+              <th data-col="jovens26">Eleit. (nº)</th>
               <th data-col="score">Escore</th>
             </tr>
           </thead>
@@ -100,9 +101,61 @@
   </div>
 </section>
 
+<section class="secao" id="secao-locais">
+  <div class="secao-head">
+    <span class="num">2</span><h2>Eleitorado por locais de votação</h2>
+    <p>Cada círculo é um local de votação; o diâmetro é proporcional ao número de eleitores na faixa etária selecionada (ou no total, em "Todas"). A cor identifica o município.</p>
+  </div>
+  <div class="panel">
+    <div class="mapa-wrap">
+      <div id="mapa-locais" class="mapa-el"></div>
+      <div class="mapa-botoes" id="botoes-mapa-locais">
+        <button data-b="claro" aria-pressed="true">Tema</button>
+        <button data-b="satelite">Satélite</button>
+        <button data-b="nenhum">Sem base</button>
+      </div>
+      <div class="legenda-mapa" id="legenda-locais"></div>
+    </div>
+    <p class="hint" id="locais-info" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<section class="secao" id="secao-eleitorado">
+  <div class="secao-head">
+    <span class="num">3</span><h2>Eleitorado 2026 por faixa etária</h2>
+    <p>Quantidade de eleitores aptos para 2026, por faixa etária — sem relação com abstenção. Usa o mesmo filtro de faixa etária de "Territórios de oportunidade" (seção 1).</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h3>Mapa — % na faixa etária selecionada</h3><p class="hint">Escolha a faixa etária na seção 1 para recalcular</p></div>
+        <div class="faixas-toggle" id="toggle-var-jovem">
+          <button class="chip pequeno" data-v="taxa" aria-pressed="true">Taxa</button>
+          <button class="chip pequeno" data-v="lisa">Clusters (LISA)</button>
+        </div>
+      </div>
+      <div class="mapa-wrap">
+        <div id="mapa-jovem" class="mapa-el"></div>
+        <div class="mapa-botoes" id="botoes-mapa-jovem">
+          <button data-b="claro" aria-pressed="true">Tema</button>
+          <button data-b="satelite">Satélite</button>
+          <button data-b="nenhum">Sem base</button>
+        </div>
+        <div class="legenda-mapa" id="legenda-jovem"></div>
+      </div>
+      <div class="aviso" id="aviso-lisa-jovem" hidden>Sem unidades suficientes neste filtro para calcular clusters (LISA).</div>
+    </div>
+    <div class="panel">
+      <h3>Eleitores por faixa etária</h3>
+      <p class="hint">Total de eleitores 2026 no filtro de município atual (todas as faixas, independente da seleção acima).</p>
+      <div class="rank rank-alto" id="rank-eleitorado"></div>
+    </div>
+  </div>
+</section>
+
 <section class="secao" id="secao-abstencao">
   <div class="secao-head">
-    <span class="num">2</span><h2>Abstenção</h2>
+    <span class="num">4</span><h2>Abstenção</h2>
     <p>Taxa de abstenção na eleição municipal de 2024 e como ela varia por faixa etária do eleitorado.</p>
   </div>
   <div class="grid2">
@@ -133,39 +186,6 @@
   </div>
 </section>
 
-<section class="secao" id="secao-eleitorado">
-  <div class="secao-head">
-    <span class="num">3</span><h2>Eleitorado 2026 por faixa etária</h2>
-    <p>Quantidade de eleitores aptos para 2026, por faixa etária — sem relação com abstenção. Usa o mesmo filtro de faixa etária de "Territórios de oportunidade" (seção 1).</p>
-  </div>
-  <div class="grid2">
-    <div class="panel">
-      <div class="panel-head">
-        <div><h3>Mapa — % nas faixas selecionadas</h3><p class="hint">Escolha as faixas acima para recalcular</p></div>
-        <div class="faixas-toggle" id="toggle-var-jovem">
-          <button class="chip pequeno" data-v="taxa" aria-pressed="true">Taxa</button>
-          <button class="chip pequeno" data-v="lisa">Clusters (LISA)</button>
-        </div>
-      </div>
-      <div class="mapa-wrap">
-        <div id="mapa-jovem" class="mapa-el"></div>
-        <div class="mapa-botoes" id="botoes-mapa-jovem">
-          <button data-b="claro" aria-pressed="true">Tema</button>
-          <button data-b="satelite">Satélite</button>
-          <button data-b="nenhum">Sem base</button>
-        </div>
-        <div class="legenda-mapa" id="legenda-jovem"></div>
-      </div>
-      <div class="aviso" id="aviso-lisa-jovem" hidden>Clusters (LISA) só estão disponíveis para os presets 16–29, 16–24 ou 18–34, com unidades suficientes no filtro atual.</div>
-    </div>
-    <div class="panel">
-      <h3>Eleitores por faixa etária</h3>
-      <p class="hint">Total de eleitores 2026 no filtro de município atual (todas as faixas, independente da seleção acima).</p>
-      <div class="rank rank-alto" id="rank-eleitorado"></div>
-    </div>
-  </div>
-</section>
-
 <details class="como-ler">
   <summary>Como ler este painel</summary>
   <div class="conteudo">
@@ -189,8 +209,20 @@
       <span class="legenda-inline"><span class="sw" style="background:#67A9CF"></span>Baixo-Alto</span>
       <span class="legenda-inline"><span class="sw" style="background:#EF8A62"></span>Alto-Baixo</span>
     </p>
+    <h4>Faixa etária</h4>
+    <p>A faixa etária escolhida na seção 1 (16–29, 30–39, 40–49, 50–59, 60+ ou Todas) vale para todo o painel: define
+    quem entra na proporção de eleitores usada nos mapas, no escore, no nível, no ranking, na tabela, no mapa de
+    locais de votação e no relatório. Nos textos, "jovens" e "% na faixa" se referem à faixa selecionada.</p>
+    <p><strong>"Todas"</strong> soma todas as faixas etárias (equivalente ao total de eleitores aptos). Como não há
+    variação a comparar entre bairros nesse caso, escore, nível e LISA não são calculados para essa opção — use uma
+    faixa específica para ver o ranking, o mapa de bairros recomendados e o relatório síntese.</p>
+    <h4>Eleitorado por locais de votação</h4>
+    <p>Mapa de círculos com um ponto por local de votação (não por bairro): o diâmetro é proporcional ao número
+    absoluto de eleitores no filtro de faixa etária ativo, e a cor identifica o município. Serve para localizar
+    fisicamente onde estão concentrados os eleitores de um perfil, complementando os mapas por bairro das
+    outras seções — não tem nível nem LISA, que são calculados só por bairro.</p>
     <h4>Escore de oportunidade</h4>
-    <p>Para cada bairro, transforma a taxa de abstenção e a % de jovens em desvios em relação à média do
+    <p>Para cada bairro, transforma a taxa de abstenção e a % de eleitores na faixa etária em desvios em relação à média do
     grupo (z-score: quantos desvios-padrão acima ou abaixo da média) e soma os dois. Um bairro na média nas
     duas variáveis tem escore perto de 0; acima da média nas duas, escore positivo; abaixo nas duas, negativo.</p>
     <p><strong>O grupo de comparação é fixo</strong> — todos os bairros da RMJP (João Pessoa, Bayeux, Santa
@@ -203,7 +235,7 @@
     <p>É um indicador relativo de triagem para orientar a priorização — não tem unidade real (não se lê
     como "escore 5 = X% de algo") e não é uma métrica eleitoral oficial.</p>
     <h4>Nível (Prioritária / Alta / Média / Baixa)</h4>
-    <p>Classifica cada bairro comparando abstenção e % de jovens contra a <strong>mediana</strong> do bloco
+    <p>Classifica cada bairro comparando abstenção e % na faixa etária contra a <strong>mediana</strong> do bloco
     (não a média — por isso um bairro pode estar "acima da média" no escore e ainda assim não bater exatamente
     com o nível, já que média e mediana reagem diferente a valores muito extremos):</p>
     <p>
@@ -220,11 +252,8 @@
     </p>
     <p>O <strong>ranking de oportunidade</strong> e o <strong>Mapa — Bairros recomendados</strong> usam o
     mesmo critério: nível "Alta" ou "Prioritária". O ranking ordena por nível
-    e, dentro do nível, pelo escore, até 20 nomes — não é mais um "top 10" fixo. Se o filtro atual tiver
-    poucos bairros nesses níveis, a lista fica curta; se tiver muitos, ela rola até o limite de 20 e a
-    tabela completa abaixo mostra o resto. Antes de 17/09/2026 o ranking usava um critério diferente do
-    mapa (acima da média do bloco nas duas variáveis) — os dois podiam discordar entre si; agora usam a
-    mesma regra.</p>
+    e, dentro do nível, pelo escore, até 20 nomes. Se o filtro atual tiver poucos bairros nesses níveis, a
+    lista fica curta; se tiver muitos, ela mostra os 20 primeiros e a tabela completa abaixo mostra o resto.</p>
     <h4>Bairros sem valor no mapa</h4>
     <p>Um bairro aparece sem cor quando não há nenhum local de votação dentro do seu polígono — a maioria são
     bairros pequenos ou não residenciais, sem posto de votação. Em <strong>Campina Grande</strong> e

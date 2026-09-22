@@ -125,11 +125,11 @@ svg{display:block;width:100%;height:auto;overflow:visible}
   font-size:12px;font-family:inherit;background:var(--page);color:var(--ink);margin-bottom:8px}
 .tablebox{overflow-x:auto;margin-top:6px}
 table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
 th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;cursor:pointer;
   position:sticky;top:0;background:var(--surface)}
 th:first-child,td:first-child{text-align:left}
-td:first-child{font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+td:first-child{font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:var(--hover);cursor:pointer}
 tbody tr.selecionada td{background:var(--hover)}

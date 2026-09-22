@@ -1,6 +1,6 @@
 # Validação — painel eleitores jovens x abstenção
 
-Gerado em 2026-09-16 22:52
+Gerado em 2026-09-21 21:30
 
 | Município | Locais | Geocodificados | Bairros | Aptos 2024 | Abstenção 2024 | Eleitores 2026 | % jovem 16-29 |
 |---|---|---|---|---|---|---|---|

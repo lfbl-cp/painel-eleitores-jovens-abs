@@ -224,12 +224,6 @@ def rodar_estatisticas(gdf: gpd.GeoDataFrame, cols_faixa: list, tipo_pesos: str,
     validos = taxa_abst.notna() & (gdf["aptos_2024"].fillna(0) > 0)
 
     for nome_preset, preset in cfg.PRESETS.items():
-        if nome_preset == "todos":
-            # preset "todos" cobre toda faixa etária válida -> prop_jovem é sempre 100%
-            # por construção (constante); LISA/correlação não fazem sentido nesse caso.
-            # O painel mostra "todos" apenas como referência trivial (sem LISA).
-            log(f"  [{nome_escopo}/{unidade}/{nome_preset}] pulando (jovens=100% por definição, sem variância).")
-            continue
         jovens = calcular_faixas_preset(gdf, cols_faixa, preset)
         prop_jovem = jovens / total_2026
         m = validos & prop_jovem.notna() & (total_2026.fillna(0) > 0)
@@ -250,8 +244,9 @@ def rodar_estatisticas(gdf: gpd.GeoDataFrame, cols_faixa: list, tipo_pesos: str,
         y = (calcular_faixas_preset(sub, cols_faixa, preset) / sub[cols_faixa].sum(axis=1)).values
 
         try:
-            mi_x = Moran(x, sub_w, permutations=cfg.PERMUTACOES, seed=cfg.SEED)
-            mi_y = Moran(y, sub_w, permutations=cfg.PERMUTACOES, seed=cfg.SEED)
+            np.random.seed(cfg.SEED)  # esda.Moran (global) não aceita seed=; usa o RNG global do NumPy
+            mi_x = Moran(x, sub_w, permutations=cfg.PERMUTACOES)
+            mi_y = Moran(y, sub_w, permutations=cfg.PERMUTACOES)
             li_x = Moran_Local(x, sub_w, permutations=cfg.PERMUTACOES, seed=cfg.SEED)
             li_y = Moran_Local(y, sub_w, permutations=cfg.PERMUTACOES, seed=cfg.SEED)
             li_bv = Moran_Local_BV(x, y, sub_w, permutations=cfg.PERMUTACOES, seed=cfg.SEED)

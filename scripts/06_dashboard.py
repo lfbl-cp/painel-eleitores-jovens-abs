@@ -44,6 +44,31 @@ def anexar_faixas_compactas(geo: dict, faixas_tidy: list, id_prop_candidatos: li
     return geo
 
 
+def montar_locais(geo: dict, faixas_tidy: list, idx_por_faixa: dict) -> dict:
+    """Versão enxuta de locais.geojson para o mapa de círculos por local de votação:
+    só o necessário para posicionar e dimensionar cada ponto por faixa etária (sem
+    os campos de LISA/nível, que são calculados por bairro, não por local)."""
+    por_id = {}
+    for row in faixas_tidy:
+        por_id.setdefault(row["id"], {})[idx_por_faixa[row["faixa"]]] = row["qt_2026"]
+    feats = []
+    for feat in geo["features"]:
+        p = feat["properties"]
+        feats.append({
+            "type": "Feature",
+            "geometry": feat["geometry"],
+            "properties": {
+                "id_local": p["id_local"],
+                "cd_mun_tse": int(p["CD_MUNICIPIO"]),
+                "nm": p["NM_LOCAL_VOTACAO"],
+                "end": p.get("DS_ENDERECO"),
+                "bairro": p.get("NM_BAIRRO"),
+                "f": por_id.get(p["id_local"], {}),
+            },
+        })
+    return {"type": "FeatureCollection", "features": feats}
+
+
 def arredondar_geometria(geo: dict, casas=5):
     def rr(coords):
         if isinstance(coords[0], (int, float)):
@@ -64,6 +89,8 @@ def main():
     municipios_geo = carregar_json("municipios.geojson")
     faixas_bairros = carregar_json("faixas_bairros.json")
     faixas_abst_zona = carregar_json("faixas_abst_zona.json")
+    locais = carregar_json("locais.geojson")
+    faixas_locais = carregar_json("faixas_locais.json")
 
     faixas_meta = resumo["faixas"]
     idx_por_faixa = {f["faixa"]: i for i, f in enumerate(faixas_meta)}
@@ -88,6 +115,8 @@ def main():
     bairros = anexar_faixas_compactas(bairros, faixas_bairros, ["id_bairro"], idx_por_faixa)
     bairros = arredondar_geometria(bairros, 5)
     municipios_geo = arredondar_geometria(municipios_geo, 4)
+    locais = montar_locais(locais, faixas_locais, idx_por_faixa)
+    locais = arredondar_geometria(locais, 5)
 
     municipios = [{"cd_tse": cd, "nm": nome, "bloco": bloco, "cor": CORES_MUN.get(cd, "#888")}
                   for cd, (cd_ibge, nome, bloco) in cfg.MUNICIPIOS.items()]
@@ -104,6 +133,7 @@ def main():
         "bairros": bairros,
         "municipios_geo": municipios_geo,
         "abstZonaPorMun": abst_zona_por_mun,
+        "locais": locais,
     }
 
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))

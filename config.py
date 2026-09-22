@@ -54,9 +54,10 @@ CD_ELEICAO_ORDINARIA = [CD_ELEICAO_ORDINARIA_1T, CD_ELEICAO_ORDINARIA_2T]
 FAIXA_JOVEM = (16, 29)
 PRESETS = {                    # nome -> (idade_min, idade_max) inclusivas
     "16_29": (16, 29),
-    "16_24": (16, 24),
-    "18_34": (18, 34),
-    "todos": (16, 200),
+    "30_39": (30, 39),
+    "40_49": (40, 49),
+    "50_59": (50, 59),
+    "60_mais": (60, 200),
 }
 K_VIZINHOS = 6
 PERMUTACOES = 999

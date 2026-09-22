@@ -28,7 +28,7 @@ utils = module_from_spec(_spec)
 _spec.loader.exec_module(utils)
 log = utils.log
 
-PRESETS_LISA = [p for p in cfg.PRESETS if p != "todos"]
+PRESETS_LISA = list(cfg.PRESETS)
 
 
 def _round_geom(gdf: gpd.GeoDataFrame, casas=5) -> gpd.GeoDataFrame:

@@ -1,7 +1,7 @@
 /* Painel Eleitores Jovens x Abstenção — lógica do cliente.
    DATA é injetado pelo gerador Python como uma constante global antes deste script.
-   Estrutura em 3 seções independentes: (1) Abstenção, (2) Eleitorado 2026 por faixa,
-   (3) Territórios de oportunidade (cruzamento). */
+   Seções: Territórios de oportunidade, Eleitorado por locais de votação (mapa de
+   círculos), Eleitorado 2026 por faixa etária, Abstenção. */
 (function () {
   "use strict";
 
@@ -27,6 +27,7 @@
     basemapAbst: "claro",
     basemapJovem: "claro",
     basemapNivel: "claro",
+    basemapLocais: "claro",
     selecionadoId: null,
     tabelaOrdem: { col: "score", dir: "desc" },
     tabelaBusca: "",
@@ -39,6 +40,9 @@
     return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
   }
   function faixasSelecionadasIdx() { return Array.from(state.faixasJovem); }
+  // "Todas" agrega toda faixa etária válida — união de todos os presets calculados
+  // no backend, sem exigir um preset próprio (não há escore/nível/LISA para ela).
+  function idxTodasFaixas() { return [...new Set(Object.values(DATA.presets).flat())]; }
   function somaFaixas(fDict, idxs) {
     if (!fDict) return 0;
     let s = 0;
@@ -87,6 +91,10 @@
     const total = totalFaixas(p.f);
     const aptos = state.turno === 2 ? p.aptos_2024_t2 : p.aptos_2024;
     const abst = state.turno === 2 ? p.abstencao_2024_t2 : p.abstencao_2024;
+    // "Todas" não tem coluna própria de escore/nível/LISA no backend (soma constante,
+    // sem variação a comparar entre bairros) — só as faixas específicas têm.
+    const preset = state.presetJovemAtivo;
+    const temNivel = !!preset && preset !== "todas";
     return {
       f,
       id: p.id_bairro,
@@ -100,19 +108,11 @@
       pctJovem: total ? jovens / total : null,
       f: p.f || {},
       lisaAbst: p.lisa_abst || null,
-      lisaJovem: state.presetJovemAtivo ? p["lisa_jovem_" + state.presetJovemAtivo] || null : null,
-      lisaBv: state.presetJovemAtivo ? p["lisa_bv_" + state.presetJovemAtivo] || null : null,
-      score: state.presetJovemAtivo ? p["score_" + state.presetJovemAtivo] : null,
-      nivel: state.presetJovemAtivo ? p["nivel_" + state.presetJovemAtivo] : null,
+      lisaJovem: temNivel ? p["lisa_jovem_" + preset] || null : null,
+      lisaBv: temNivel ? p["lisa_bv_" + preset] || null : null,
+      score: temNivel ? (p["score_" + preset] ?? null) : null,
+      nivel: temNivel ? (p["nivel_" + preset] ?? null) : null,
     };
-  }
-
-  function presetAtivoDetectar() {
-    for (const nome of ["16_29", "16_24", "18_34", "todos"]) {
-      const alvo = new Set(DATA.presets[nome]);
-      if (alvo.size === state.faixasJovem.size && [...alvo].every((v) => state.faixasJovem.has(v))) return nome;
-    }
-    return null;
   }
 
   // --------------------------------------------------------- mapas (bases)
@@ -143,7 +143,7 @@
   // Reconstrói a camada "Tema" de cada mapa quando o tema muda — se ela estiver
   // ativa no momento, troca em tempo real; senão só atualiza para a próxima vez.
   function atualizarTilesTema() {
-    [[mapaAbst, tilesAbst], [mapaJovem, tilesJovem], [mapaNivel, tilesNivel]].forEach(([mapa, tiles]) => {
+    [[mapaAbst, tilesAbst], [mapaJovem, tilesJovem], [mapaNivel, tilesNivel], [mapaLocais, tilesLocais]].forEach(([mapa, tiles]) => {
       if (!tiles) return;
       const ativa = tiles.atual === tiles.claro;
       if (ativa) mapa.removeLayer(tiles.claro);
@@ -232,7 +232,7 @@
     const camposPopup = (d) => [
       ["Aptos 2024", d.aptos != null ? fmtN.format(d.aptos) : "—"],
       ["Abstenção", d.txAbst != null ? fmtP.format(d.txAbst * 100) + "%" : "—"],
-      ["Eleitores jovens", fmtN.format(d.jovens26)],
+      ["Eleitores na faixa", fmtN.format(d.jovens26)],
       ["Cluster (LISA)", d.lisaAbst ? LISA_TXT[d.lisaAbst] : "—"],
     ];
 
@@ -309,34 +309,18 @@
       });
     });
 
-    // O filtro de faixa etária aparece em dois lugares (seção 2 e seção 3, que
-    // dependem dele) — montado por classe para manter os dois em sincronia.
+    // Filtro único de faixa etária (seção 1): vale para as demais seções também.
     document.querySelectorAll(".grupo-presets-jovem button").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.faixasJovem = new Set(DATA.presets[btn.dataset.preset]);
-        sincronizarChipsFaixa();
+        state.presetJovemAtivo = btn.dataset.preset;
+        state.faixasJovem = new Set(state.presetJovemAtivo === "todas" ? idxTodasFaixas() : DATA.presets[state.presetJovemAtivo]);
+        document.querySelectorAll(".grupo-presets-jovem button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        renderKPIs();
+        renderMapaLocais();
         atualizarSecao2();
         atualizarSecao3();
       });
     });
-    document.querySelectorAll(".grupo-chips-jovem").forEach((cont) => {
-      cont.innerHTML = DATA.faixas.map((f, i) => `<button class="chip pequeno" data-idx="${i}">${f.faixa}</button>`).join("");
-    });
-    document.querySelectorAll(".grupo-chips-jovem button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = Number(btn.dataset.idx);
-        if (state.faixasJovem.has(i)) state.faixasJovem.delete(i); else state.faixasJovem.add(i);
-        sincronizarChipsFaixa();
-        atualizarSecao2();
-        atualizarSecao3();
-      });
-    });
-  }
-
-  function sincronizarChipsFaixa() {
-    state.presetJovemAtivo = presetAtivoDetectar();
-    document.querySelectorAll(".grupo-presets-jovem button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === state.presetJovemAtivo)));
-    document.querySelectorAll(".grupo-chips-jovem button").forEach((c) => c.setAttribute("aria-pressed", String(state.faixasJovem.has(Number(c.dataset.idx)))));
   }
 
   function renderMapaJovem() {
@@ -351,8 +335,8 @@
     };
     const camposPopup = (d) => [
       ["Eleitores 2026", fmtN.format(d.eleitores26)],
-      ["Eleitores jovens", fmtN.format(d.jovens26)],
-      ["% nas faixas", d.pctJovem != null ? fmtP.format(d.pctJovem * 100) + "%" : "—"],
+      ["Eleitores na faixa", fmtN.format(d.jovens26)],
+      ["% na faixa", d.pctJovem != null ? fmtP.format(d.pctJovem * 100) + "%" : "—"],
       ["Cluster (LISA)", d.lisaJovem ? LISA_TXT[d.lisaJovem] : "—"],
     ];
 
@@ -368,7 +352,11 @@
     if (feats.length) { try { mapaJovem.fitBounds(camadaJovem.getBounds(), { padding: [14, 14], maxZoom: 15 }); } catch (e) {} }
 
     const nLisa = dados.filter((d) => d.lisaJovem).length;
-    document.getElementById("aviso-lisa-jovem").hidden = !(state.varJovem === "lisa" && nLisa === 0);
+    const avisoJovem = document.getElementById("aviso-lisa-jovem");
+    avisoJovem.hidden = !(state.varJovem === "lisa" && nLisa === 0);
+    avisoJovem.textContent = state.presetJovemAtivo === "todas"
+      ? 'Clusters (LISA) não são calculados para "Todas" — escolha uma faixa etária específica.'
+      : "Sem unidades suficientes neste filtro para calcular clusters (LISA).";
     renderLegendaJovem();
   }
 
@@ -397,6 +385,67 @@
       </div>`).join("");
   }
 
+  // ============================================================ MAPA DE LOCAIS
+  // Mapa de círculos por local de votação (granularidade de ponto, não de bairro):
+  // diâmetro proporcional ao número absoluto de eleitores no filtro de faixa ativo.
+  let mapaLocais, tilesLocais, contornoLocais = {}, camadaLocais = null;
+
+  function initMapaLocais() {
+    mapaLocais = criarMapa("mapa-locais");
+    tilesLocais = criarTiles(mapaLocais);
+    ligarBotoesBasemap("botoes-mapa-locais", mapaLocais, tilesLocais, "basemapLocais");
+  }
+
+  function valorLocal(p) {
+    const idxs = state.presetJovemAtivo === "todas" ? null : faixasSelecionadasIdx();
+    return idxs ? somaFaixas(p.f, idxs) : totalFaixas(p.f);
+  }
+
+  const RAIO_MIN_LOCAIS = 2, RAIO_MAX_LOCAIS = 26;
+
+  function renderMapaLocais() {
+    if (camadaLocais) mapaLocais.removeLayer(camadaLocais);
+    renderContornos(mapaLocais, contornoLocais);
+    const feats = DATA.locais.features.filter((f) => {
+      const p = f.properties;
+      return state.mun === "ALL" || String(p.cd_mun_tse) === String(state.mun);
+    });
+    const valores = feats.map((f) => valorLocal(f.properties));
+    const max = Math.max(...valores, 1);
+    const raioDe = (v) => RAIO_MIN_LOCAIS + (v / max) * (RAIO_MAX_LOCAIS - RAIO_MIN_LOCAIS);
+    const rotuloFaixa = state.presetJovemAtivo === "todas" ? "todas as faixas" : PRESET_LABEL_RELATORIO[state.presetJovemAtivo];
+
+    const grupo = L.layerGroup();
+    feats.forEach((f, i) => {
+      const p = f.properties;
+      const v = valores[i];
+      const [lon, lat] = f.geometry.coordinates;
+      const marker = L.circleMarker([lat, lon], {
+        radius: raioDe(v), color: "#14130f", weight: 0.6, opacity: 0.45,
+        fillColor: corMunicipio(p.cd_mun_tse), fillOpacity: 0.72,
+      });
+      marker.bindPopup(
+        `<div style="font-weight:600;margin-bottom:4px">${p.nm}</div>` +
+        `<div style="color:var(--muted);font-size:11px;margin-bottom:2px">${p.bairro ? p.bairro + " · " : ""}${nomeMunicipio(p.cd_mun_tse)}</div>` +
+        (p.end ? `<div style="color:var(--muted);font-size:11px;margin-bottom:6px">${p.end}</div>` : `<div style="margin-bottom:6px"></div>`) +
+        `<table class="popup-tbl"><tr><td>Eleitores (${rotuloFaixa})</td><td class="v">${fmtN.format(v)}</td></tr></table>`
+      );
+      marker.addTo(grupo);
+    });
+    camadaLocais = grupo.addTo(mapaLocais);
+    if (feats.length) {
+      try {
+        const bounds = L.latLngBounds(feats.map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]));
+        mapaLocais.fitBounds(bounds, { padding: [14, 14], maxZoom: 15 });
+      } catch (e) {}
+    }
+
+    document.getElementById("legenda-locais").innerHTML = '<div class="titulo">Município</div>' +
+      DATA.municipios.map((m) => `<div class="item"><span class="sw" style="background:${corMunicipio(m.cd_tse)}"></span>${m.nm}</div>`).join("");
+    document.getElementById("locais-info").textContent =
+      `${feats.length} locais de votação · círculo proporcional ao número de eleitores (${rotuloFaixa}).`;
+  }
+
   // ------------------------------------------------------ mapa de bairros recomendados
   let mapaNivel, tilesNivel, contornoNivel = {}, camadaNivel = null;
 
@@ -415,8 +464,8 @@
     const corDe = (d) => d.nivel ? (NIVEL_COR[d.nivel] || "#e4e2db") : "#e4e2db";
     const camposPopup = (d) => [
       ["Abstenção", d.txAbst != null ? fmtP.format(d.txAbst * 100) + "%" : "—"],
-      ["% jovem selec.", d.pctJovem != null ? fmtP.format(d.pctJovem * 100) + "%" : "—"],
-      ["Eleitores jovens", fmtN.format(d.jovens26)],
+      ["% na faixa", d.pctJovem != null ? fmtP.format(d.pctJovem * 100) + "%" : "—"],
+      ["Eleitores na faixa", fmtN.format(d.jovens26)],
       ["Escore", d.score != null ? fmtP2.format(d.score) : "—"],
       ["Nível", d.nivel ? NIVEL_TXT[d.nivel] : "—"],
     ];
@@ -433,7 +482,11 @@
     if (feats.length) { try { mapaNivel.fitBounds(camadaNivel.getBounds(), { padding: [14, 14], maxZoom: 15 }); } catch (e) {} }
 
     const nNivel = dados.filter((d) => d.nivel).length;
-    document.getElementById("aviso-nivel-mapa").hidden = !(nNivel === 0);
+    const avisoNivel = document.getElementById("aviso-nivel-mapa");
+    avisoNivel.hidden = !(nNivel === 0);
+    avisoNivel.textContent = state.presetJovemAtivo === "todas"
+      ? 'Nível não é calculado para "Todas" — escolha uma faixa etária específica.'
+      : "Sem unidades suficientes neste filtro para classificar o nível.";
     document.getElementById("legenda-nivel-mapa").innerHTML = '<div class="titulo">Nível de prioridade</div>' +
       [4, 3, 2, 1].map((k) => `<div class="item"><span class="sw" style="background:${NIVEL_COR[k]}"></span>${NIVEL_TXT[k]}</div>`).join("");
   }
@@ -469,11 +522,11 @@
         maintainAspectRatio: false,
         scales: {
           x: { title: { display: true, text: "Taxa de abstenção 2024 (%)", color: ink2, font: { family: "Instrument Sans", size: 11 } }, grid: { color: grid }, ticks: { color: ink2, font: { size: 10 } } },
-          y: { title: { display: true, text: "% jovens selecionados (2026)", color: ink2, font: { family: "Instrument Sans", size: 11 } }, grid: { color: grid }, ticks: { color: ink2, font: { size: 10 } } },
+          y: { title: { display: true, text: "% na faixa etária selecionada (2026)", color: ink2, font: { family: "Instrument Sans", size: 11 } }, grid: { color: grid }, ticks: { color: ink2, font: { size: 10 } } },
         },
         plugins: {
           legend: { display: datasets.length > 1, labels: { boxWidth: 9, color: ink2, font: { family: "Instrument Sans", size: 10.5 } } },
-          tooltip: { backgroundColor: ink, titleColor: surface, bodyColor: surface, callbacks: { label: (c) => `${c.raw.nome}: abst ${fmtP.format(c.raw.x)}% · jovem ${fmtP.format(c.raw.y)}%` } },
+          tooltip: { backgroundColor: ink, titleColor: surface, bodyColor: surface, callbacks: { label: (c) => `${c.raw.nome}: abst ${fmtP.format(c.raw.x)}% · faixa ${fmtP.format(c.raw.y)}%` } },
         },
       },
     });
@@ -483,10 +536,9 @@
 
   function renderRankOportunidade() {
     const nota = document.getElementById("rank-oportunidade-nota");
-    const preset = state.presetJovemAtivo;
-    if (!preset || preset === "todos") {
+    if (state.presetJovemAtivo === "todas") {
       document.getElementById("rank-oportunidade").innerHTML = "";
-      if (nota) nota.textContent = "Selecione um preset de faixa (16–29, 16–24 ou 18–34) para ver os bairros recomendados — nível não está disponível para \"Todos\".";
+      if (nota) nota.textContent = 'Escore e nível não são calculados para "Todas" — escolha uma faixa etária específica (16–29, 30–39, 40–49, 50–59 ou 60+) para ver os bairros recomendados.';
       return;
     }
     // Lista = nível "Alta" ou "Prioritária" (nivel >= 3) — o MESMO critério que colore o
@@ -536,7 +588,7 @@
 
   function baixarCSV() {
     const linhas = window._linhasTabela || dadosOportunidade;
-    const header = ["nome", "municipio", "taxa_abstencao_pct", "pct_jovem_pct", "eleitores_jovens", "score"];
+    const header = ["nome", "municipio", "taxa_abstencao_pct", "pct_faixa_pct", "eleitores_faixa", "score"];
     const corpo = linhas.map((d) => [d.nome, nomeMunicipio(d.cdMun),
       d.txAbst != null ? (d.txAbst * 100).toFixed(2).replace(".", ",") : "",
       d.pctJovem != null ? (d.pctJovem * 100).toFixed(2).replace(".", ",") : "",
@@ -553,12 +605,12 @@
   // Cor de texto de cada badge de nível, ajustada para contraste (os tons claros
   // de "Alta"/"Média" não passam no contraste com texto branco).
   const NIVEL_BADGE_TXT = { 4: "#fff", 3: "#6e1116", 2: "#2e2350", 1: "#fff" };
-  const PRESET_LABEL_RELATORIO = { "16_29": "16 a 29 anos", "16_24": "16 a 24 anos", "18_34": "18 a 34 anos" };
+  const PRESET_LABEL_RELATORIO = { "16_29": "16 a 29 anos", "30_39": "30 a 39 anos", "40_49": "40 a 49 anos", "50_59": "50 a 59 anos", "60_mais": "60 anos ou mais" };
 
   function gerarRelatorio() {
     const preset = state.presetJovemAtivo;
-    if (!preset || preset === "todos") {
-      alert('Selecione um preset de faixa etária (16–29, 16–24 ou 18–34) na seção "Territórios de oportunidade" antes de gerar o relatório — nível/escore não estão disponíveis para "Todos".');
+    if (preset === "todas") {
+      alert('Escolha uma faixa etária específica (16–29, 30–39, 40–49, 50–59 ou 60+) antes de gerar o relatório — escore e nível não são calculados para "Todas".');
       return;
     }
     const alvo = state.mun === "ALL" ? DATA.municipios.map((m) => m.cd_tse) : [Number(state.mun)];
@@ -598,7 +650,7 @@
         <section class="mun">
           <h2>${nomeMunicipio(cd)} <span class="contagem">${lista.length} bairro${lista.length === 1 ? "" : "s"} prioritário${lista.length === 1 ? "" : "s"}</span></h2>
           <table>
-            <thead><tr><th>#</th><th>Bairro</th><th>Nível</th><th>Abst. %</th><th>Jovem %</th><th>Jovens (nº)</th><th>Escore</th></tr></thead>
+            <thead><tr><th>#</th><th>Bairro</th><th>Nível</th><th>Abst. %</th><th>Faixa %</th><th>Eleitores (nº)</th><th>Escore</th></tr></thead>
             <tbody>${linhas}</tbody>
           </table>
         </section>`;
@@ -663,13 +715,13 @@ footer{color:var(--muted);font-size:11px;border-top:1px solid var(--grid);paddin
 <header>
   <p class="eyebrow">Campanha Flávio Brasileiro Dep. Estadual - Luiz Felipe B. Lopes</p>
   <h1>Relatório síntese — Territórios de oportunidade</h1>
-  <p class="sub">Escopo: ${escopoTxt} · Faixa etária jovem: ${faixaTxt} · Gerado em ${agora}</p>
+  <p class="sub">Escopo: ${escopoTxt} · Faixa etária: ${faixaTxt} · Gerado em ${agora}</p>
 </header>
 
 <section class="metodologia">
   <h2>Como ler este relatório</h2>
   <p>O escore de oportunidade combina, para cada bairro, o quanto a abstenção de 2024 e a proporção de eleitores
-  jovens (${faixaTxt}) se destacam em relação ao seu bloco de referência — Região Metropolitana de João Pessoa ou
+  da faixa etária escolhida (${faixaTxt}) se destacam em relação ao seu bloco de referência — Região Metropolitana de João Pessoa ou
   Campina Grande, calculados separadamente. Só entram nesta lista os bairros classificados como "Alta" ou
   "Prioritária".</p>
   <p>O nível é definido por posição nos quartis das duas variáveis dentro do bloco; "Prioritária" também entra
@@ -722,7 +774,7 @@ document.getElementById("btn-fechar").addEventListener("click", function () { wi
       ["Eleitores aptos 2024", fmtN.format(aptos)],
       ["Abstenção 2024", aptos ? fmtP.format((100 * abst) / aptos) + "%" : "—"],
       ["Eleitores 2026", fmtN.format(elei)],
-      ["% nas faixas selec.", elei ? fmtP.format((100 * jov) / elei) + "%" : "—"],
+      ["% na faixa etária", elei ? fmtP.format((100 * jov) / elei) + "%" : "—"],
       ["Bairros", fmtN.format(dados.length)],
       ["Município", state.mun === "ALL" ? "Todos" : nomeMunicipio(state.mun)],
     ];
@@ -790,13 +842,15 @@ document.getElementById("btn-fechar").addEventListener("click", function () { wi
     try { localStorage.setItem("painel-jovens-abst-tema", tema); } catch (e) {}
     atualizarTilesTema();
     // cores resolvidas via CSS var() precisam ser recalculadas para o canvas do Chart.js
+    // e para as cores (fixas, mas via var()) dos círculos do mapa de locais.
     if (redesenhar && typeof dadosOportunidade !== "undefined" && dadosOportunidade.length) renderScatter();
+    if (redesenhar) renderMapaLocais();
   }
 
   function atualizarSecao1() { renderMapaAbst(); renderBarrasAbstIdade(); }
   function atualizarSecao2() { renderMapaJovem(); renderBarrasEleitorado(); }
   function atualizarSecao3() { renderMapaNivel(); renderScatter(); renderRankOportunidade(); renderTabela(); }
-  function atualizarTudo() { renderKPIs(); atualizarSecao1(); atualizarSecao2(); atualizarSecao3(); }
+  function atualizarTudo() { renderKPIs(); atualizarSecao1(); atualizarSecao2(); atualizarSecao3(); renderMapaLocais(); }
 
   document.addEventListener("DOMContentLoaded", () => {
     initTema();
@@ -804,7 +858,7 @@ document.getElementById("btn-fechar").addEventListener("click", function () { wi
     initMapaAbst();
     initMapaJovem();
     initMapaNivel();
-    sincronizarChipsFaixa();
+    initMapaLocais();
     atualizarTudo();
   });
 })();
